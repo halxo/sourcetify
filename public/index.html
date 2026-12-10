@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0b0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sourcetify</title>
+  <link rel="icon" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar (bottom tab bar on phones) -->
+    <aside class="sidebar">
+      <div class="brand"><img src="/icon.svg" alt="" /> Sourcetify</div>
+      <nav class="nav">
+        <button data-view="home" class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+        <button data-view="search" class="nav-item"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.74 4.74-1.41 1.41-4.74-4.74A7.5 7.5 0 1 1 10.5 3m0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11"/></svg><span>Search</span></button>
+        <button data-view="liked" class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 5.2 3 1.7-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21"/></svg><span>Liked</span></button>
+        <button data-view="queue" class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 6h14v2H3zm0 6h9v2H3zm15-2.5V8l5 3.25z"/></svg><span>Queue</span></button>
+      </nav>
+      <div class="side-head">
+        <span>Playlists</span>
+        <span>
+          <button id="importBtn" class="icon-btn" title="Import a Spotify, YouTube, or SoundCloud playlist"><svg viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z"/></svg></button>
+          <button id="newPlaylist" class="icon-btn" title="New playlist"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+        </span>
+      </div>
+      <div id="playlistNav" class="playlist-nav"></div>
+      <div id="phoneInfo" class="phone-info"></div>
+      <button class="keys-link" data-show-keys>Keyboard shortcuts <kbd>?</kbd></button>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <button class="icon-btn back-btn" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7-1.4 1.4L5.6 12 14 3.6z"/></svg></button>
+        <form id="searchForm" class="search">
+          <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.74 4.74-1.41 1.41-4.74-4.74A7.5 7.5 0 1 1 10.5 3m0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11"/></svg>
+          <input id="searchInput" type="search" placeholder="Search any song or artist  ( / )" autocomplete="off" enterkeyhint="search" />
+        </form>
+        <button class="icon-btn settings-btn" data-go="#/settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7m0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M10.3 2h3.4l.5 2.6a8 8 0 0 1 1.7 1l2.5-.9 1.7 3-2 1.7a8 8 0 0 1 0 2l2 1.7-1.7 3-2.5-.9a8 8 0 0 1-1.7 1l-.5 2.8h-3.4l-.5-2.8a8 8 0 0 1-1.7-1l-2.5.9-1.7-3 2-1.7a8 8 0 0 1 0-2l-2-1.7 1.7-3 2.5.9a8 8 0 0 1 1.7-1z"/></svg></button>
+      </div>
+      <div id="view" class="view"></div>
+    </main>
+
+    <!-- Now playing panel (full-screen sheet on phones) -->
+    <aside class="nowpanel">
+      <div class="np-sheet-head">
+        <button class="icon-btn" id="npClose" title="Close"><svg viewBox="0 0 24 24"><path d="m12 15.4-6-6L7.4 8l4.6 4.6L16.6 8 18 9.4z"/></svg></button>
+        <span>Now playing</span>
+        <span style="width:34px"></span>
+      </div>
+      <div class="np-art-wrap">
+        <img id="npArt" class="np-art" alt="" hidden />
+        <div class="np-art-empty">♪</div>
+      </div>
+      <div class="np-meta">
+        <div id="npTitle" class="np-title">—</div>
+        <button id="npArtist" class="np-artist link"></button>
+        <div id="npSource" class="np-source"></div>
+      </div>
+      <div class="np-tabs">
+        <button data-tab="upnext" class="np-tab active">Up next</button>
+        <button data-tab="lyrics" class="np-tab">Lyrics</button>
+      </div>
+      <div id="upNext" class="upnext"></div>
+      <div id="lyrics" class="lyrics" hidden></div>
+    </aside>
+
+    <!-- Player bar -->
+    <footer class="player">
+      <div class="p-track" id="pTrack">
+        <img id="pThumb" alt="" />
+        <div class="p-text">
+          <div id="pTitle" class="p-title"></div>
+          <div id="pArtist" class="p-artist"></div>
+        </div>
+        <button id="pLike" class="icon-btn like" title="Like (L)"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 5.2 3 1.7-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21"/></svg></button>
+      </div>
+      <div class="p-center">
+        <div class="p-controls">
+          <button id="shuffleBtn" class="icon-btn toggle" title="Shuffle (S)"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3 3.6-1.3-1.6L13.4 6H17zM3 6h4.6l9.8 12H17v-3l4 4-4 4v-3h-.6L6.6 8H3zm0 10h3.6l2.3-2.8 1.3 1.6L7.6 18H3z"/></svg></button>
+          <button id="prevBtn" class="icon-btn" title="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3.5 7L19 5v14z"/></svg></button>
+          <button id="playBtn" class="play-btn" title="Play / pause (Space)">
+            <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15L20 12z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+          </button>
+          <button id="nextBtn" class="icon-btn" title="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zm-1.5 7L5 19V5z"/></svg></button>
+          <button id="repeatBtn" class="icon-btn toggle" title="Repeat (R)"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span class="badge">1</span></button>
+        </div>
+        <div class="p-seek">
+          <span id="tCur">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" class="range" />
+          <span id="tDur">0:00</span>
+        </div>
+      </div>
+      <div class="p-right">
+        <button id="lyricsBtn" class="icon-btn" title="Lyrics"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 4h10v2H4zm0 4h16v2H4zm0 4h8v2H4z"/></svg></button>
+        <button id="muteBtn" class="icon-btn" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="80" class="range vol" />
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden YouTube player: plays audio only, nothing is shown -->
+  <div class="yt-host" aria-hidden="true"><div id="yt"></div></div>
+
+  <div id="menu" class="menu" hidden></div>
+
+  <div id="modal" class="modal" hidden>
+    <form class="modal-card" id="modalForm">
+      <h3 id="modalTitle"></h3>
+      <input id="modalInput" maxlength="80" />
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="importModal" class="modal" hidden>
+    <form class="modal-card" id="importForm">
+      <h3>Import a playlist</h3>
+      <p class="modal-note">Paste a link to a public <b>Spotify</b>, <b>YouTube</b> / YouTube Music, or <b>SoundCloud</b> playlist or album.</p>
+      <input id="importInput" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" />
+      <div id="importStatus" class="import-status"></div>
+      <div class="progress" id="importProgress" hidden><i></i></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="importCancel">Cancel</button>
+        <button type="submit" class="btn" id="importGo">Import</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="keysModal" class="modal" hidden>
+    <div class="modal-card keys-card">
+      <h3>Keyboard shortcuts</h3>
+      <dl class="keys">
+        <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+        <dt><kbd>Shift</kbd> <kbd>→</kbd></dt><dd>Next song</dd>
+        <dt><kbd>Shift</kbd> <kbd>←</kbd></dt><dd>Previous song</dd>
+        <dt><kbd>→</kbd> <kbd>←</kbd></dt><dd>Skip 10 seconds</dd>
+        <dt><kbd>/</kbd></dt><dd>Search</dd>
+        <dt><kbd>L</kbd></dt><dd>Like the current song</dd>
+        <dt><kbd>S</kbd></dt><dd>Shuffle</dd>
+        <dt><kbd>R</kbd></dt><dd>Repeat (off / all / one)</dd>
+        <dt><kbd>M</kbd></dt><dd>Mute</dd>
+        <dt><kbd>Y</kbd></dt><dd>Lyrics</dd>
+        <dt><kbd>?</kbd></dt><dd>This list</dd>
+      </dl>
+      <div class="modal-actions"><button type="button" class="btn" data-close-keys>Done</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="login" class="login" hidden>
+    <form id="loginForm" class="login-card">
+      <img src="/icon.svg" alt="" class="login-logo" />
+      <h1>Sourcetify</h1>
+      <p>Enter your key to start listening.</p>
+      <input id="loginKey" type="password" placeholder="Your key" autocomplete="current-password" spellcheck="false" />
+      <div id="loginError" class="login-error" role="alert"></div>
+      <button class="btn" id="loginGo" type="submit">Sign in</button>
+      <small>No key? Ask whoever runs this server for one.</small>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/app.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

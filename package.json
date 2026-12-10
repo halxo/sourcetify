@@ -1,0 +1,14 @@
+{
+  "name": "sourcetify",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron-main.js",
+  "description": "Personal music desktop app that streams from YouTube, SoundCloud, Audius, Internet Archive, and Radio.",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js"
+  },
+  "devDependencies": {
+    "electron": "^34.5.8"
+  }
+}

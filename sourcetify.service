@@ -1,0 +1,23 @@
+# systemd service: starts Sourcetify when the Pi boots and restarts it if it stops.
+# Install (from the sourcetify folder on the Pi):
+#   sudo cp sourcetify.service /etc/systemd/system/
+#   sudo systemctl enable --now sourcetify
+# Logs:   journalctl -u sourcetify -f
+[Unit]
+Description=Sourcetify music server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/sourcetify
+ExecStart=/usr/bin/node --max-old-space-size=96 server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+# keep it small and polite on a Pi 3B+
+MemoryMax=180M
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
